@@ -4,6 +4,7 @@ import com.riseupcoder.catalogservice.author.Author;
 import com.riseupcoder.catalogservice.book.Book;
 import com.riseupcoder.catalogservice.category.Category;
 import com.riseupcoder.catalogservice.dto.request.CreateBookRequest;
+import com.riseupcoder.catalogservice.dto.request.UpdateBookRequest;
 import com.riseupcoder.catalogservice.dto.response.BookResponse;
 import org.springframework.stereotype.Component;
 
@@ -48,5 +49,14 @@ public class BookMapper {
         book.setPrice(request.price());
 
         return book;
+    }
+
+    public void updateEntity(UpdateBookRequest request, Book existingBook) {
+
+        existingBook.setIsbn(request.isbn());
+        existingBook.setTitle(request.title());
+        existingBook.setDescription(request.description());
+        existingBook.setImageUrl(request.imageUrl());
+        existingBook.setPrice(request.price());
     }
 }

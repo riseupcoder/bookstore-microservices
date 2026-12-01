@@ -1,10 +1,10 @@
 package com.riseupcoder.catalogservice.book;
 
 import com.riseupcoder.catalogservice.dto.request.CreateBookRequest;
+import com.riseupcoder.catalogservice.dto.request.UpdateBookRequest;
 import com.riseupcoder.catalogservice.dto.response.BookPageResponse;
 import com.riseupcoder.catalogservice.dto.response.BookResponse;
 import jakarta.validation.Valid;
-import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -42,5 +42,20 @@ public class BookController {
     ) {
         BookResponse savedBook = bookService.createBook(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedBook);
+    }
+
+    @PutMapping("/books/{bookId}")
+    public ResponseEntity<BookResponse> updateBook(
+            @Valid @RequestBody UpdateBookRequest request,
+            @PathVariable(name = "bookId") Long bookId
+    ) {
+        BookResponse updatedBook = bookService.updateBook(bookId, request);
+        return ResponseEntity.ok(updatedBook);
+    }
+
+    @DeleteMapping("/books/{bookId}")
+    public ResponseEntity<Void> deleteBook(@PathVariable(name = "bookId") Long bookId) {
+        bookService.deleteBook(bookId);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 }

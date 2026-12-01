@@ -5,8 +5,10 @@ import com.riseupcoder.catalogservice.author.AuthorRepository;
 import com.riseupcoder.catalogservice.category.Category;
 import com.riseupcoder.catalogservice.category.CategoryRepository;
 import com.riseupcoder.catalogservice.dto.request.CreateBookRequest;
+import com.riseupcoder.catalogservice.dto.request.UpdateBookRequest;
 import com.riseupcoder.catalogservice.dto.response.BookPageResponse;
 import com.riseupcoder.catalogservice.dto.response.BookResponse;
+import com.riseupcoder.catalogservice.exception.ResourceNotFoundException;
 import com.riseupcoder.catalogservice.mapper.BookMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -46,7 +48,9 @@ public class BookServiceImpl implements BookService {
         });
 
         if (!missingAuthors.isEmpty())
-            throw new RuntimeException("The author does not exists " + missingAuthors);
+            throw new ResourceNotFoundException("Author", "authorIds",
+                    missingAuthors.toString()
+            );
 
         List<Category> foundCategories = categoryRepository.findAllById(request.categoryIds());
 
@@ -57,7 +61,9 @@ public class BookServiceImpl implements BookService {
         });
 
         if (!missingCategories.isEmpty())
-            throw new RuntimeException("The category doesn't exists " + missingCategories);
+            throw new ResourceNotFoundException("Category", "categoryIds",
+                    missingCategories.toString()
+            );
 
         Book book = bookMapper.toEntity(request);
 
@@ -77,7 +83,8 @@ public class BookServiceImpl implements BookService {
     public BookResponse getBookById(Long bookId) {
 
         Book book = bookRepository.findById(bookId)
-                .orElseThrow(() -> new RuntimeException("Book not found: " + bookId));
+                .orElseThrow(() -> new ResourceNotFoundException("Book", "bookId",
+                        bookId.toString()));
 
         Collection<Long> bookIds = Collections.singleton(book.getId());
 
@@ -118,5 +125,59 @@ public class BookServiceImpl implements BookService {
                 .totalPages(bookPage.getTotalPages())
                 .isLastPage(bookPage.isLast())
                 .build();
+    }
+
+    @Override
+    @Transactional
+    public BookResponse updateBook(Long id, UpdateBookRequest request) {
+
+        Book existingbook = bookRepository.findById(id).orElseThrow(
+                () -> new ResourceNotFoundException("Book", "bookId", id.toString()));
+
+        Collection<Long> bookIds = Collections.singleton(existingbook.getId());
+
+        List<Author> foundAuthors = authorRepository.findAllById(request.authorIds());
+
+        Set<Long> missingAuthorIds = new HashSet<>(request.authorIds());
+
+        foundAuthors.forEach(author -> {
+            missingAuthorIds.remove(author.getId());
+        });
+
+        if (!missingAuthorIds.isEmpty()) {
+            throw new ResourceNotFoundException("Author", "authorIds",
+                    missingAuthorIds.toString()
+            );
+        }
+
+        List<Category> foundCategories = categoryRepository.findAllById(request.categoryIds());
+
+        Set<Long> missingCategoryIds = new HashSet<>(request.categoryIds());
+
+        foundCategories.forEach(category -> {
+            missingCategoryIds.remove(category.getId());
+        });
+
+        if (!missingCategoryIds.isEmpty())
+            throw new ResourceNotFoundException("Category", "categoryIds",
+                    missingCategoryIds.toString()
+            );
+
+        Set<Author> authors = new HashSet<>(foundAuthors);
+        Set<Category> categories = new HashSet<>(foundCategories);
+
+        bookMapper.updateEntity(request, existingbook);
+
+        existingbook.setAuthors(authors);
+        existingbook.setCategories(categories);
+
+        return bookMapper.toDto(existingbook);
+    }
+
+    public void deleteBook(Long id) {
+        Book existingBook = bookRepository.findById(id).orElseThrow(
+                () -> new ResourceNotFoundException("Book", "bookId", id.toString()));
+
+        bookRepository.deleteById(id);
     }
 }
