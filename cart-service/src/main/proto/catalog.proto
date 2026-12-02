@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package catalog;
+
+option java_multiple_files = true;
+option java_package = "com.riseupcoder.catalogservice.grpc";
+option java_outer_classname = "CatalogProto";
+
+service CatalogService {
+  rpc CheckBookExists(CheckBookExistsRequest) returns (CheckBookExistsResponse);
+
+  rpc GetBooksByIds(GetBooksByIdsRequest) returns (GetBooksByIdsResponse);
+}
+
+message CheckBookExistsRequest {
+  int64 book_id = 1;
+}
+
+message CheckBookExistsResponse {
+  bool exists = 1;
+}
+
+message GetBooksByIdsRequest {
+  repeated int64 book_ids = 1;
+}
+
+message GetBooksByIdsResponse {
+  repeated BookInfo books = 1;
+}
+
+message BookInfo {
+  int64 id = 1;
+  string title = 2;
+  string price = 3;
+}

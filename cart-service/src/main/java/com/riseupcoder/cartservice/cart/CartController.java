@@ -32,7 +32,7 @@ public class CartController {
             @Valid @RequestBody AddCartItemRequest addCartItemRequest
     ) {
         CartItemResponse savedCartItem = cartService.addItem(CUSTOMER_ID, addCartItemRequest);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedCartItem);
     }
 
     @PutMapping("/cart/items/{id}")

@@ -7,6 +7,12 @@ spring:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
 
+  grpc:
+    client:
+      channel:
+        catalog:
+          target: static://localhost:9090
+
   jpa:
     hibernate:
       ddl-auto: update
