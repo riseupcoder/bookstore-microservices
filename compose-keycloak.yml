@@ -1,0 +1,26 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    container_name: keycloak
+    command: start-dev
+
+    ports:
+      - "${KC_PORT}"
+
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_USERNAME}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_PASSWORD}
+
+    volumes:
+      - keycloak:/opt/keycloak/data
+
+    networks:
+      - springboot-net
+
+volumes:
+  keycloak:
+
+networks:
+  springboot-net:
+    external: true
+    name: springboot-net
