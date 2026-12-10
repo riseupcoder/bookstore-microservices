@@ -15,7 +15,26 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: create-drop
+
+  security:
+    oauth2:
+      client:
+        registration:
+          catalog-service:
+            provider: keycloak
+            client-id: ${KC_CLIENT_ID}
+            client-secret: ${KC_CLIENT_SECRET}
+            scope:
+              - openid
+            authorization-grant-type: client_credentials
+        provider:
+          keycloak:
+            issuer-uri: ${KC_ISSUER_URI}
+
+      resourceserver:
+        jwt:
+          issuer-uri: ${KC_ISSUER_URI}
 
 server:
   port: 8082

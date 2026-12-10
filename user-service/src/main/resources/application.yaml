@@ -11,11 +11,34 @@ spring:
     hibernate:
       ddl-auto: create-drop
 
+  http:
+    serviceclient:
+      default:
+        base-url: ${KC_URL}
+
   security:
     oauth2:
+      client:
+        registration:
+          keycloak-admin:
+            provider: keycloak
+            client-id: ${KC_CLIENT_ID}
+            client-secret: ${KC_CLIENT_SECRET}
+            scope:
+              - openid
+              - email
+              - roles
+            authorization-grant-type: client_credentials
+            client-authentication-method: client_secret_basic
+        provider:
+          keycloak:
+            issuer-uri: ${KC_ISSUER_URI}
+
       resourceserver:
         jwt:
-          issuer-uri: http://keycloak:8080/realms/bookstore-realm
+          issuer-uri: ${KC_ISSUER_URI}
+keycloak:
+  realm: bookstore-realm
 
 server:
   port: 8083

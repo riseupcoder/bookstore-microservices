@@ -1,11 +1,11 @@
-package com.riseupcoder.catalogservice.mapper;
+package com.riseupcoder.catalogservice.book.mapper;
 
 import com.riseupcoder.catalogservice.author.Author;
 import com.riseupcoder.catalogservice.book.Book;
 import com.riseupcoder.catalogservice.category.Category;
-import com.riseupcoder.catalogservice.dto.request.CreateBookRequest;
-import com.riseupcoder.catalogservice.dto.request.UpdateBookRequest;
-import com.riseupcoder.catalogservice.dto.response.BookResponse;
+import com.riseupcoder.catalogservice.book.dto.request.CreateBookRequest;
+import com.riseupcoder.catalogservice.book.dto.request.UpdateBookRequest;
+import com.riseupcoder.catalogservice.book.dto.response.BookResponse;
 import org.springframework.stereotype.Component;
 
 import java.util.HashSet;

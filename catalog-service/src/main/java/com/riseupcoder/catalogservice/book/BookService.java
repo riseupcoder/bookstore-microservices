@@ -1,10 +1,10 @@
 package com.riseupcoder.catalogservice.book;
 
 
-import com.riseupcoder.catalogservice.dto.request.CreateBookRequest;
-import com.riseupcoder.catalogservice.dto.request.UpdateBookRequest;
-import com.riseupcoder.catalogservice.dto.response.BookPageResponse;
-import com.riseupcoder.catalogservice.dto.response.BookResponse;
+import com.riseupcoder.catalogservice.book.dto.request.CreateBookRequest;
+import com.riseupcoder.catalogservice.book.dto.request.UpdateBookRequest;
+import com.riseupcoder.catalogservice.book.dto.response.BookPageResponse;
+import com.riseupcoder.catalogservice.book.dto.response.BookResponse;
 
 public interface BookService {
 

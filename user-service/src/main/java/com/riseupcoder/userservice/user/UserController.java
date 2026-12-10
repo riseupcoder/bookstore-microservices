@@ -6,6 +6,7 @@ import com.riseupcoder.userservice.user.dto.response.UserProvisioningResult;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
@@ -20,6 +21,7 @@ public class UserController {
         this.userService = userService;
     }
 
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'SELLER')")
     @GetMapping("/users/me")
     public ResponseEntity<UserProfileResponse> getUser(
             @AuthenticationPrincipal Jwt jwt
@@ -29,6 +31,7 @@ public class UserController {
         return ResponseEntity.ok(user);
     }
 
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'SELLER')")
     @PostMapping("/users/me")
     public ResponseEntity<UserProfileResponse> createUser(
             @AuthenticationPrincipal Jwt jwt
@@ -44,6 +47,7 @@ public class UserController {
         return ResponseEntity.ok(result.userProfileResponse());
     }
 
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'SELLER')")
     @PutMapping("/users/me")
     public ResponseEntity<UserProfileResponse> updateUser(
             @AuthenticationPrincipal Jwt jwt,

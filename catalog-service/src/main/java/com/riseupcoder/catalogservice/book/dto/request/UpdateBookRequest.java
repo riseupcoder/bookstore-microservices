@@ -1,4 +1,4 @@
-package com.riseupcoder.catalogservice.dto.request;
+package com.riseupcoder.catalogservice.book.dto.request;
 
 import jakarta.validation.constraints.*;
 

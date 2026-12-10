@@ -6,7 +6,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: http://keycloak:8080/realms/bookstore-realm
+          issuer-uri: ${KC_ISSUER_URI}
 
 server:
   port: 8080

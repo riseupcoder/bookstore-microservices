@@ -22,6 +22,13 @@ spring:
       hibernate:
         format_sql: true
 
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KC_ISSUER_URI}
+
 server:
   port: 8081
 

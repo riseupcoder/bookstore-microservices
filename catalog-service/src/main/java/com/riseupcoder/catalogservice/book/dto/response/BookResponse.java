@@ -1,4 +1,4 @@
-package com.riseupcoder.catalogservice.dto.response;
+package com.riseupcoder.catalogservice.book.dto.response;
 
 import java.math.BigDecimal;
 import java.util.Set;

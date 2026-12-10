@@ -23,7 +23,6 @@ public class SellerProfile extends AbstractAuditingEntity {
     @Column(nullable = false)
     private String storeName;
 
-    @Column(nullable = true)
     private String description;
 
     @Enumerated(EnumType.STRING)

@@ -1,12 +1,13 @@
 package com.riseupcoder.catalogservice.book;
 
-import com.riseupcoder.catalogservice.dto.request.CreateBookRequest;
-import com.riseupcoder.catalogservice.dto.request.UpdateBookRequest;
-import com.riseupcoder.catalogservice.dto.response.BookPageResponse;
-import com.riseupcoder.catalogservice.dto.response.BookResponse;
+import com.riseupcoder.catalogservice.book.dto.request.CreateBookRequest;
+import com.riseupcoder.catalogservice.book.dto.request.UpdateBookRequest;
+import com.riseupcoder.catalogservice.book.dto.response.BookPageResponse;
+import com.riseupcoder.catalogservice.book.dto.response.BookResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -36,6 +37,7 @@ public class BookController {
         return ResponseEntity.ok(book);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/books")
     public ResponseEntity<BookResponse> createBook(
            @Valid @RequestBody CreateBookRequest request
@@ -44,6 +46,7 @@ public class BookController {
         return ResponseEntity.status(HttpStatus.CREATED).body(savedBook);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/books/{bookId}")
     public ResponseEntity<BookResponse> updateBook(
             @Valid @RequestBody UpdateBookRequest request,
@@ -53,6 +56,7 @@ public class BookController {
         return ResponseEntity.ok(updatedBook);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/books/{bookId}")
     public ResponseEntity<Void> deleteBook(@PathVariable(name = "bookId") Long bookId) {
         bookService.deleteBook(bookId);
