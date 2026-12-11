@@ -33,7 +33,7 @@ public class BookMapper {
         }
 
         return new BookResponse(book.getId(), book.getIsbn(), book.getTitle(),
-                book.getDescription(), book.getImageUrl(), book.getPrice(),
+                book.getDescription(), book.getImageUrl(),
                 categories, authors
         );
     }
@@ -46,7 +46,6 @@ public class BookMapper {
         book.setTitle(request.title());
         book.setDescription(request.description());
         book.setImageUrl(request.imageUrl());
-        book.setPrice(request.price());
 
         return book;
     }
@@ -57,6 +56,5 @@ public class BookMapper {
         existingBook.setTitle(request.title());
         existingBook.setDescription(request.description());
         existingBook.setImageUrl(request.imageUrl());
-        existingBook.setPrice(request.price());
     }
 }

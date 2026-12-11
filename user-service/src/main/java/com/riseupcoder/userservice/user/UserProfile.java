@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table
+@Table(name = "user_profiles")
 @Getter
 @Setter
 @AllArgsConstructor

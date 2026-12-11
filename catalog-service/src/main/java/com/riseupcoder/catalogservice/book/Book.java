@@ -37,9 +37,9 @@ public class Book {
     @Column(nullable = false)
     private String imageUrl;
 
-    @Column(nullable = false, precision = 10, scale = 2)
-    @DecimalMin(value = "0.0")
-    private BigDecimal price;
+//    @Column(nullable = false, precision = 10, scale = 2)
+//    @DecimalMin(value = "0.0")
+//    private BigDecimal price;
 
     @JoinTable(
             name = "book_authors",

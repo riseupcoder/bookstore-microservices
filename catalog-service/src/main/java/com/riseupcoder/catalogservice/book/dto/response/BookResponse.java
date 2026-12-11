@@ -9,7 +9,7 @@ public record BookResponse(
         String title,
         String description,
         String imageUrl,
-        BigDecimal price,
+//        BigDecimal price,
         Set<BookResponse.CategorySummary> categories,
         Set<BookResponse.AuthorSummary> authors
 ) {

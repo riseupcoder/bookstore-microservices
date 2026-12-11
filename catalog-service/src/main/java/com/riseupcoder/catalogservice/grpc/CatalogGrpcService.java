@@ -52,7 +52,6 @@ public class CatalogGrpcService extends CatalogServiceGrpc.CatalogServiceImplBas
                     .newBuilder()
                     .setId(book.getId())
                     .setTitle(book.getTitle())
-                    .setPrice(book.getPrice().toString())
                     .build();
 
             bookInfos.add(bookInfo);
