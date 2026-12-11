@@ -14,11 +14,11 @@ public class GatewayConfig {
         return builder.routes()
                 .route("catalog-service", r -> r
 
-                        .path("/books/**")
+                        .path("/books/**", "/offers/**")
 
                         .filters(f -> f
-                                .rewritePath("/books(?<segment>/?.*)",
-                                        "/api/v1/books${segment}"
+                                .rewritePath("/(?<segment>.*)",
+                                        "/api/v1/${segment}"
                                 )
                         )
 
@@ -37,6 +37,17 @@ public class GatewayConfig {
                         )
 
                         .uri("http://localhost:8082")
+                )
+
+                .route("user-service", r -> r
+                        .path("/users/**", "/sellers/**")
+
+                        .filters(f -> f
+                                .rewritePath("/(?<segment>.*)",
+                                        "/api/v1/${segment}"
+                                )
+                        )
+                        .uri("http://localhost:8083")
                 )
 
                 .build();
