@@ -12,8 +12,8 @@ import lombok.Setter;
         name = "cart_items",
         uniqueConstraints = {
                 @UniqueConstraint(
-                        name = "uk_cart_book",
-                        columnNames = {"cart_id", "book_id"}
+                        name = "uk_cart_offer",
+                        columnNames = {"cart_id", "offer_id"}
                 )
         }
 )
@@ -28,7 +28,7 @@ public class CartItem extends AbstractAuditingEntity {
     private Long id;
 
     @Column(nullable = false)
-    private Long bookId;
+    private Long offerId;
 
     @Column(nullable = false)
     private Integer quantity;

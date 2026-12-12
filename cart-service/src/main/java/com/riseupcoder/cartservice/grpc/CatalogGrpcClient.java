@@ -19,48 +19,63 @@ public class CatalogGrpcClient {
         log.info("Catalog gRPC stub successfully injected");
     }
 
-    public boolean bookExists(Long bookId) {
+    public boolean sellerOfferExists(Long offerId) {
 
-        CheckBookExistsRequest checkBookExistsRequest = CheckBookExistsRequest
-                .newBuilder()
-                .setBookId(bookId)
+        OfferExistsRequest offerExistsRequest = OfferExistsRequest.newBuilder()
+                .setOfferId(offerId)
                 .build();
 
         try {
-            CheckBookExistsResponse response = stub.checkBookExists(checkBookExistsRequest);
-
-            log.info("Received response from catalog service: {}", response.getExists());
-
+            OfferExistsResponse response = stub.offerExists(offerExistsRequest);
             return response.getExists();
 
         } catch (StatusException ex) {
-            log.error("gRPC call to catalog-service failed", ex);
 
-            throw new RuntimeException("Unable to communicate with catalog-service", ex);
+            log.error("gRPC call to catalog service failed", ex);
+
+            throw new RuntimeException("Unable to communicate with catalog service: " + ex.getMessage());
+
         }
     }
 
-    public List<BookInfo> getBooksById(List<Long> bookIds) {
+    public SellerOfferInfo getOfferById(Long offerId) {
 
-        GetBooksByIdsRequest request = GetBooksByIdsRequest
-                .newBuilder()
-                .addAllBookIds(bookIds)
+        GetOfferByIdRequest getOfferByIdRequest = GetOfferByIdRequest.newBuilder()
+                .setOfferId(offerId)
+                .build();
+
+        try {
+            SellerOfferInfo sellerOfferInfo = stub.getOfferById(getOfferByIdRequest);
+
+            log.info("Received seller info response from gRPC");
+
+            return sellerOfferInfo;
+
+        } catch (StatusException ex) {
+
+            log.error("gRPC call to catalog service failed", ex);
+
+            throw new RuntimeException("Unable to communicate with catalog service: " + ex.getMessage());
+
+        }
+    }
+
+    public List<SellerOfferInfo> getOffersByIds(List<Long> offerIds) {
+
+        GetOffersByIdsRequest getOffersByIdsRequest = GetOffersByIdsRequest.newBuilder()
+                .addAllOfferIds(offerIds)
                 .build();
 
         try {
 
-            GetBooksByIdsResponse response = stub
-                    .getBooksByIds(request);
+            GetOffersByIdsResponse response = stub.getOffersByIds(getOffersByIdsRequest);
 
-            log.info("Received response from catalog gRPC service: {}", response.getBooksList());
-
-            return response.getBooksList();
-
+            return response.getSellerInfoList();
         } catch (StatusException ex) {
 
-            log.error("gRPC call to catalog-service failed", ex);
+            log.error("gRPC call to catalog service failed", ex);
 
-            throw new RuntimeException("Unable to communicate with catalog-service", ex);
+            throw new RuntimeException("Unable to communicate with catalog service: " + ex.getMessage());
         }
     }
 }

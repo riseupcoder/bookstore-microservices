@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -24,4 +25,10 @@ public interface SellerOfferRepository extends JpaRepository<SellerOffer, Long> 
     @Modifying
     @Query("DELETE FROM SellerOffer so WHERE so.sellerUserId = :sellerUserId AND so.id = :offerId")
     int deleteBySellerUserIdAndId(String sellerUserId, Long offerId);
+
+    @Query("SELECT so FROM SellerOffer so JOIN FETCH so.book where so.id IN :offerIds")
+    List<SellerOffer> findAllWithBooksByIdsIn(Collection<Long> offerIds);
+
+    @EntityGraph(attributePaths = "book")
+    Optional<SellerOffer> findWithBookById(Long offerId);
 }

@@ -7,6 +7,7 @@ import com.riseupcoder.cartservice.cart.dto.response.CartItemDetailResponse;
 import com.riseupcoder.cartservice.cart.dto.response.CartItemResponse;
 import com.riseupcoder.cartservice.cart.dto.response.CartResponse;
 import com.riseupcoder.catalogservice.grpc.BookInfo;
+import com.riseupcoder.catalogservice.grpc.SellerOfferInfo;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -19,40 +20,48 @@ public class CartMapper {
 
         return CartItemResponse.builder()
                 .id(item.getId())
-                .bookId(item.getBookId())
+                .offerId(item.getOfferId())
                 .quantity(item.getQuantity())
                 .createdAt(item.getCreatedAt())
                 .updatedAt(item.getUpdatedAt())
                 .build();
     }
 
-    public CartItemDetailResponse toCartItemDetailResponse(CartItem item, BookInfo bookInfo) {
+    public CartItemDetailResponse toCartItemDetailResponse(CartItem item, SellerOfferInfo sellerOfferInfo) {
 
-        if (bookInfo == null) {
+        if (sellerOfferInfo == null) {
             return CartItemDetailResponse.builder()
                     .id(item.getId())
-                    .bookId(item.getBookId())
+                    .offerId(item.getOfferId())
                     .quantity(item.getQuantity())
+                    .offerAvailable(false)
                     .createdAt(item.getCreatedAt())
                     .updatedAt(item.getUpdatedAt())
-                    .available(false)
                     .build();
         }
 
-        BigDecimal unitPrice = new BigDecimal(bookInfo.getPrice());
+        BigDecimal unitPrice = new BigDecimal(sellerOfferInfo.getPrice());
 
         BigDecimal subtotal = unitPrice.multiply(BigDecimal.valueOf(item.getQuantity()));
 
+        BookInfo book = sellerOfferInfo.getBook();
+
+        CartItemDetailResponse.BookSummary bookSummary = new CartItemDetailResponse.BookSummary(
+                book.getBookId(),
+                book.getTitle(),
+                book.getImageUrl()
+        );
+
         return CartItemDetailResponse.builder()
                 .id(item.getId())
-                .bookId(item.getBookId())
+                .offerId(sellerOfferInfo.getOfferId())
                 .quantity(item.getQuantity())
-                .title(bookInfo.getTitle())
                 .unitPrice(unitPrice)
                 .subtotal(subtotal)
                 .createdAt(item.getCreatedAt())
                 .updatedAt(item.getUpdatedAt())
-                .available(true)
+                .offerAvailable(sellerOfferInfo.getAvailable())
+                .book(bookSummary)
                 .build();
     }
 
@@ -60,7 +69,7 @@ public class CartMapper {
 
         CartItem cartItem = new CartItem();
 
-        cartItem.setBookId(itemRequest.bookId());
+        cartItem.setOfferId(itemRequest.offerId());
         cartItem.setQuantity(itemRequest.quantity());
 
         return cartItem;
@@ -76,7 +85,7 @@ public class CartMapper {
 
         for (CartItemDetailResponse cartItem : cartItems) {
 
-            if (cartItem.available()) {
+            if (cartItem.offerAvailable()) {
                 totalPrice = totalPrice.add(cartItem.subtotal());
             }
         }

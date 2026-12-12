@@ -1,10 +1,13 @@
 package com.riseupcoder.catalogservice.grpc;
 
-import com.riseupcoder.catalogservice.book.Book;
-import com.riseupcoder.catalogservice.book.BookRepository;
+import com.riseupcoder.catalogservice.exception.ResourceNotFoundException;
+import com.riseupcoder.catalogservice.selleroffer.SellerOffer;
+import com.riseupcoder.catalogservice.selleroffer.SellerOfferRepository;
+import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.grpc.server.service.GrpcService;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,56 +16,89 @@ import java.util.List;
 @GrpcService
 public class CatalogGrpcService extends CatalogServiceGrpc.CatalogServiceImplBase {
 
-    private final BookRepository bookRepository;
+    private final SellerOfferRepository sellerOfferRepository;
 
-    public CatalogGrpcService(BookRepository bookRepository) {
-        this.bookRepository = bookRepository;
+    public CatalogGrpcService(SellerOfferRepository sellerOfferRepository) {
+        this.sellerOfferRepository = sellerOfferRepository;
     }
 
+    @Transactional(readOnly = true)
     @Override
-    public void checkBookExists(CheckBookExistsRequest request,
-            StreamObserver<CheckBookExistsResponse> responseObserver
-    ) {
+    public void offerExists(OfferExistsRequest offerExistsRequest,
+                            StreamObserver<OfferExistsResponse> responseObserver) {
 
-        log.info("checkBookExists request received: {}", request.getBookId());
+        boolean offerExists = sellerOfferRepository.existsById(offerExistsRequest.getOfferId());
 
-        boolean isBookExists = bookRepository.existsById(request.getBookId());
-
-        CheckBookExistsResponse response = CheckBookExistsResponse
-                .newBuilder()
-                .setExists(isBookExists)
+        OfferExistsResponse response = OfferExistsResponse.newBuilder()
+                .setExists(offerExists)
                 .build();
 
         responseObserver.onNext(response);
         responseObserver.onCompleted();
     }
 
+    @Transactional(readOnly = true)
     @Override
-    public void getBooksByIds(GetBooksByIdsRequest request,
-            StreamObserver<GetBooksByIdsResponse> responseObserver
+    public void getOfferById(GetOfferByIdRequest getOfferByIdRequest,
+                             StreamObserver<SellerOfferInfo> responseObserver
     ) {
 
-        List<Book> bookList = bookRepository.findAllById(request.getBookIdsList());
+        Long offerId = getOfferByIdRequest.getOfferId();
 
-        List<BookInfo> bookInfos = new ArrayList<>();
+        SellerOffer sellerOffer = sellerOfferRepository.findWithBookById(offerId)
+                .orElseThrow(() -> Status.NOT_FOUND
+                        .withDescription("Seller offer not found: " + offerId)
+                        .asRuntimeException()
+                );
 
-        bookList.forEach(book -> {
+        SellerOfferInfo sellerOfferInfo = toSellerOfferInfo(sellerOffer);
 
-            BookInfo bookInfo = BookInfo
-                    .newBuilder()
-                    .setId(book.getId())
-                    .setTitle(book.getTitle())
-                    .build();
+        responseObserver.onNext(sellerOfferInfo);
+        responseObserver.onCompleted();
+    }
 
-            bookInfos.add(bookInfo);
-        });
+    @Transactional(readOnly = true)
+    @Override
+    public void getOffersByIds(GetOffersByIdsRequest getOffersByIdsRequest,
+                               StreamObserver<GetOffersByIdsResponse> responseObserver
+    ) {
 
-        GetBooksByIdsResponse response = GetBooksByIdsResponse
-                .newBuilder()
-                .addAllBooks(bookInfos)
+        if (getOffersByIdsRequest.getOfferIdsCount() == 0) {
+            responseObserver.onNext(GetOffersByIdsResponse.getDefaultInstance());
+
+            responseObserver.onCompleted();
+            return;
+        }
+
+        List<SellerOffer> sellerOffers = sellerOfferRepository
+                .findAllWithBooksByIdsIn(getOffersByIdsRequest.getOfferIdsList());
+
+        List<SellerOfferInfo> sellerOfferInfos = sellerOffers.stream()
+                .map(this::toSellerOfferInfo)
+                .toList();
+
+        GetOffersByIdsResponse getOffersByIdsResponse = GetOffersByIdsResponse.newBuilder()
+                .addAllSellerInfo(sellerOfferInfos)
                 .build();
 
-        responseObserver.onNext(response);
+        responseObserver.onNext(getOffersByIdsResponse);
         responseObserver.onCompleted();
+    }
+
+    public SellerOfferInfo toSellerOfferInfo(SellerOffer sellerOffer) {
+
+        BookInfo bookInfo = BookInfo.newBuilder()
+                .setBookId(sellerOffer.getBook().getId())
+                .setTitle(sellerOffer.getBook().getTitle())
+                .setImageUrl(sellerOffer.getBook().getImageUrl())
+                .build();
+
+        return SellerOfferInfo.newBuilder()
+                .setOfferId(sellerOffer.getId())
+                .setSellerUserId(sellerOffer.getSellerUserId())
+                .setPrice(sellerOffer.getPrice().toString())
+                .setAvailable(sellerOffer.isAvailable())
+                .setBook(bookInfo)
+                .build();
     }
 }

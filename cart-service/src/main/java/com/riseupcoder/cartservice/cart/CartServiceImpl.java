@@ -6,8 +6,10 @@ import com.riseupcoder.cartservice.cart.dto.response.CartItemDetailResponse;
 import com.riseupcoder.cartservice.cart.dto.response.CartItemResponse;
 import com.riseupcoder.cartservice.cart.dto.response.CartResponse;
 import com.riseupcoder.cartservice.cart.mapper.CartMapper;
+import com.riseupcoder.cartservice.exception.APIException;
 import com.riseupcoder.cartservice.grpc.CatalogGrpcClient;
-import com.riseupcoder.catalogservice.grpc.BookInfo;
+import com.riseupcoder.catalogservice.grpc.SellerOfferInfo;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +30,7 @@ public class CartServiceImpl implements CartService {
         this.catalogGrpcClient = catalogGrpcClient;
     }
 
+    @Transactional(readOnly = true)
     @Override
     public CartResponse getCart(String customerId) {
 
@@ -38,27 +41,25 @@ public class CartServiceImpl implements CartService {
             return cartMapper.toCartResponse(List.of());
         }
 
-        // Extract books id
-        List<Long> bookIds = new ArrayList<>();
+        // Extract offer ids
+        List<Long> offerIds = new ArrayList<>();
 
-        cartItems.forEach(cartItem -> {
-            bookIds.add(cartItem.getBookId());
-        });
+        cartItems.forEach(cartItem -> offerIds.add(cartItem.getOfferId()));
 
-        // fetch essential book info from catalog-service
-        List<BookInfo> bookInfos = catalogGrpcClient.getBooksById(bookIds);
+        // fetch seller offers from catalog-service using gRPC
+        List<SellerOfferInfo> sellerOfferInfos = catalogGrpcClient.getOffersByIds(offerIds);
 
-        Map<Long, BookInfo> bookInfoMap = new HashMap<>();
+        Map<Long, SellerOfferInfo> sellerOfferInfoMap = new HashMap<>();
 
-        bookInfos.forEach(bookInfo -> {
-            bookInfoMap.put(bookInfo.getId(), bookInfo);
+        sellerOfferInfos.forEach(sellerOfferInfo -> {
+            sellerOfferInfoMap.put(sellerOfferInfo.getOfferId(), sellerOfferInfo);
         });
 
         List<CartItemDetailResponse> cartItemDetailResponses =
                 cartItems.stream()
                         .map(cartItem ->
                                 cartMapper.toCartItemDetailResponse(
-                                        cartItem, bookInfoMap.get(cartItem.getBookId())
+                                        cartItem, sellerOfferInfoMap.get(cartItem.getOfferId())
                                 ))
                         .toList();
 
@@ -77,15 +78,18 @@ public class CartServiceImpl implements CartService {
                     return cartRepository.save(newCart);
                 });
 
-        boolean bookExists = catalogGrpcClient.bookExists(addCartItemRequest.bookId());
+        boolean sellerOfferExists = catalogGrpcClient.sellerOfferExists
+                (addCartItemRequest.offerId());
 
-        if (!bookExists) {
-            throw new RuntimeException("Book with bookId: "
-                    + addCartItemRequest.bookId() + " doesn't exists.");
+        if (!sellerOfferExists) {
+            throw new APIException("Resource Not Found", "Seller Offer Id: " + addCartItemRequest.offerId()
+                    + " doesn't exists", HttpStatus.NOT_FOUND
+            );
+
         }
 
         Optional<CartItem> existingCartItem = cartItemRepository
-                .findByCartIdAndBookId(cart.getId(), addCartItemRequest.bookId());
+                .findByCartIdAndOfferId(cart.getId(), addCartItemRequest.offerId());
 
         CartItem cartItem;
 
@@ -108,11 +112,15 @@ public class CartServiceImpl implements CartService {
 
         // cart
         Cart cart = cartRepository.findByCustomerId(customerId).orElseThrow(
-                () -> new RuntimeException("Cart doesn't exists. Add items to the cart first"));
+                () -> new APIException("Resource Not Found",
+                        "Cart doesn't exists. Add items to the cart first", HttpStatus.NOT_FOUND
+                ));
 
         // cart item
-        CartItem existingCartItem = cartItemRepository.findByCartIdAndCartItemId(cart.getId(), cartItemId).orElseThrow(
-                () -> new RuntimeException("Cart Item doesn't exists."));
+        CartItem existingCartItem = cartItemRepository.findByCartIdAndId(cart.getId(), cartItemId).orElseThrow(
+                () -> new APIException("Resource Not Found",
+                        "Cart Item doesn't exists.", HttpStatus.NOT_FOUND
+                ));
 
         cartMapper.updateEntity(existingCartItem, updateCartItemRequest);
 
@@ -125,14 +133,18 @@ public class CartServiceImpl implements CartService {
 
         // cart
         Long cartId = cartRepository.findCartIdByCustomerId(customerId).orElseThrow(
-                () -> new RuntimeException("Cart doesn't exists."));
+                () -> new APIException("Resource Not Found",
+                        "Cart doesn't exists.", HttpStatus.NOT_FOUND
+                ));
 
         // cart item
         int deletedRowsCount = cartItemRepository.deleteByCartIdAndId(cartId, cartItemId);
 
         if (deletedRowsCount == 0) {
-            throw new RuntimeException("Cart with Cart Item Id: " +
-                    cartItemId + " doesn't exists");
+            throw new APIException("Resource Not Found",
+                    "Cart with Cart Item Id: " +
+                            cartItemId + " doesn't exists", HttpStatus.NOT_FOUND
+            );
         }
     }
 
@@ -142,7 +154,8 @@ public class CartServiceImpl implements CartService {
 
         // cart
         Long cartId = cartRepository.findCartIdByCustomerId(customerId).orElseThrow(
-                () -> new RuntimeException("Cart doesn't exists"));
+                () -> new APIException("Resource Not Found",
+                        "Cart doesn't exists", HttpStatus.NOT_FOUND));
 
         cartItemRepository.deleteAllItemsByCartId(cartId);
     }

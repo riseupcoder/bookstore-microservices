@@ -7,7 +7,7 @@ import java.time.Instant;
 @Builder
 public record CartItemResponse(
         Long id,
-        Long bookId,
+        Long offerId,
         Integer quantity,
         Instant createdAt,
         Instant updatedAt

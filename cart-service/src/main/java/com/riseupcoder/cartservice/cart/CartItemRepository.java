@@ -15,17 +15,13 @@ public interface CartItemRepository extends JpaRepository<CartItem, Long> {
     @Query("SELECT ci FROM CartItem ci WHERE ci.cart.customerId = :customerId")
     List<CartItem> findAllByCustomerId(@Param("customerId") String customerId);
 
-    @Query("SELECT ci FROM CartItem ci WHERE ci.cart.id = :cartId AND ci.bookId = :bookId")
-    Optional<CartItem> findByCartIdAndBookId(@Param("cartId") Long cartId, @Param("bookId") Long bookId);
+    Optional<CartItem> findByCartIdAndOfferId(@Param("cartId") Long cartId, @Param("bookId") Long bookId);
 
-    @Query("SELECT ci FROM CartItem ci WHERE ci.cart.id = :cartId AND ci.id = :cartItemId")
-    Optional<CartItem> findByCartIdAndCartItemId(@Param("cartId") Long cartId, @Param("cartItemId") Long cartItemId);
+    Optional<CartItem> findByCartIdAndId(@Param("cartId") Long cartId, @Param("cartItemId") Long cartItemId);
 
     @Modifying
     @Query("DELETE FROM CartItem ci WHERE ci.cart.id = :cartId AND ci.id = :cartItemId")
-    int deleteByCartIdAndId(@Param("cartId") Long cartId,
-            @Param("cartItemId") Long cartItemId
-    );
+    int deleteByCartIdAndId(@Param("cartId") Long cartId, @Param("cartItemId") Long cartItemId);
 
     @Modifying
     @Query("DELETE FROM CartItem ci WHERE ci.cart.id = :cartId")
